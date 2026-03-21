@@ -1,0 +1,6 @@
+<h1><%= @user.name %></h1>
+<p>@<%= @user.username %></p>
+<p><%= @user.bio %></p>
+<p>На сайте с: <%= @user.created_at.strftime("%d.%m.%Y") %></p>
+
+<%= link_to "← Все пользователи", users_path %>

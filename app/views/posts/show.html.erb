@@ -1,0 +1,99 @@
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+
+        <!-- Автор -->
+        <div class="d-flex align-items-center mb-3">
+          <div class="bg-primary rounded-circle text-white d-flex align-items-center
+                      justify-content-center me-3"
+               style="width:48px; height:48px; font-size:20px;">
+            <%= @post.user.name.first.upcase %>
+          </div>
+          <div>
+            <%= link_to @post.user.name, user_path(@post.user),
+                class: "fw-bold text-dark text-decoration-none" %>
+            <div class="text-muted small">
+              @<%= @post.user.username %> · <%= @post.created_at.strftime("%d.%m.%Y") %>
+            </div>
+          </div>
+        </div>
+
+        <h1 class="h3"><%= @post.title %></h1>
+        <p class="lead"><%= @post.body %></p>
+
+        <!-- Лайк -->
+        <div class="d-flex align-items-center gap-2 mt-3">
+          <% if user_signed_in? %>
+            <% if @post.likes.exists?(user: current_user) %>
+              <%= link_to post_like_path(@post, @post.likes.find_by(user: current_user)),
+                  data: { turbo_method: :delete },
+                  class: "btn btn-danger btn-sm" do %>
+                <i class="bi bi-heart-fill"></i> <%= @post.likes.count %>
+              <% end %>
+            <% else %>
+              <%= link_to post_likes_path(@post),
+                  data: { turbo_method: :post },
+                  class: "btn btn-outline-danger btn-sm" do %>
+                <i class="bi bi-heart"></i> <%= @post.likes.count %>
+              <% end %>
+            <% end %>
+          <% else %>
+            <span class="btn btn-outline-danger btn-sm disabled">
+              <i class="bi bi-heart"></i> <%= @post.likes.count %>
+            </span>
+          <% end %>
+
+          <span class="text-muted small">
+            <i class="bi bi-chat"></i> <%= @post.comments.count %> комментариев
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Форма комментария -->
+    <% if user_signed_in? %>
+      <div class="card mb-4">
+        <div class="card-body">
+          <h6>Написать комментарий</h6>
+          <%= form_with model: [@post, Comment.new] do |f| %>
+            <%= f.text_area :body, class: "form-control mb-2",
+                placeholder: "Ваш комментарий...", rows: 3 %>
+            <%= f.submit "Отправить", class: "btn btn-primary btn-sm" %>
+          <% end %>
+        </div>
+      </div>
+    <% else %>
+      <p class="text-muted">
+        <%= link_to "Войдите", new_user_session_path %> чтобы комментировать
+      </p>
+    <% end %>
+
+    <!-- Комментарии -->
+    <h5>Комментарии (<%= @post.comments.count %>)</h5>
+    <% @post.comments.order(created_at: :desc).each do |comment| %>
+      <div class="card mb-2">
+        <div class="card-body py-2">
+          <div class="d-flex justify-content-between">
+            <div>
+              <strong><%= comment.user.name %></strong>
+              <span class="text-muted small ms-2">
+                <%= comment.created_at.strftime("%d.%m.%Y") %>
+              </span>
+              <p class="mb-0 mt-1"><%= comment.body %></p>
+            </div>
+            <% if user_signed_in? && comment.user == current_user %>
+              <%= link_to post_comment_path(@post, comment),
+                  data: { turbo_method: :delete, turbo_confirm: "Удалить?" },
+                  class: "text-danger text-decoration-none" do %>
+                <i class="bi bi-trash"></i>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <%= link_to "← Все посты", posts_path, class: "btn btn-outline-secondary mt-3" %>
+  </div>
+</div>

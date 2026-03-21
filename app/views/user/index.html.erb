@@ -1,0 +1,11 @@
+<h1>Пользователи ConnectHub</h1>
+<p>Всего: <%= @users.count %></p>
+
+<% @users.each do |user| %>
+  <div style="border: 1px solid #ccc; padding: 10px; margin: 10px 0;">
+    <h3><%= user.name %></h3>
+    <p>@<%= user.username %></p>
+    <p><%= user.bio %></p>
+    <%= link_to "Профиль", user_path(user) %>
+  </div>
+<% end %>
